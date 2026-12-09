@@ -1,0 +1,22 @@
+{
+  "name": "halol-ai-studio",
+  "version": "1.0.0",
+  "description": "AI rasm yaratish va OpenAI chat studiyasi (SQLite, Express, Font Awesome, Google Fonts)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}

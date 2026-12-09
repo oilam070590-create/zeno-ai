@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Zeno AI — Sun'iy Intellekt Rasm, Suhbat va Hujjat Studiyasi</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/zeno-logo.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="brand" id="brandHomeBtn">
+          <div class="brand-logo img-logo">
+            <img src="/zeno-logo.svg" alt="Zeno AI" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Zeno AI</span>
+            <span class="brand-sub">Multi-Engine Studio</span>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Menyuni yopish">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newImageChatBtn" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-plus"></i>
+          <span>Yangi rasm chati</span>
+        </button>
+        <button id="newAiChatBtn" class="btn btn-secondary btn-block">
+          <i class="fa-solid fa-comments"></i>
+          <span>Yangi AI suhbat</span>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-tabs">
+        <button class="nav-pill active" data-view="studio">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Studiya</span>
+        </button>
+        <button class="nav-pill" data-view="gallery">
+          <i class="fa-solid fa-images"></i>
+          <span>Galereya</span>
+        </button>
+        <button class="nav-pill" data-view="pricing">
+          <i class="fa-solid fa-crown"></i>
+          <span>Tariflar</span>
+        </button>
+      </div>
+
+      <button id="adminNavBtn" class="btn btn-admin-nav btn-block hidden" data-view="admin">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span id="adminNavLabel">Admin Panel</span>
+      </button>
+
+      <div class="sidebar-section-label">
+        <span><i class="fa-solid fa-clock-rotate-left"></i> Saqlangan chatlar</span>
+        <span id="chatCountBadge" class="count-badge">0</span>
+      </div>
+
+      <div id="chatList" class="chat-list">
+        <div class="chat-list-empty">
+          <i class="fa-regular fa-folder-open"></i>
+          <p>Chatlaringiz bu yerda saqlanadi</p>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="userCard" class="user-card hidden">
+          <div class="user-avatar" id="userAvatarLetter">Z</div>
+          <div class="user-meta">
+            <div class="user-name-row">
+              <span id="sidebarUsername" class="user-name">Foydalanuvchi</span>
+              <span id="sidebarPlanBadge" class="plan-badge free">Bepul</span>
+            </div>
+            <div class="user-credits">
+              <i class="fa-solid fa-bolt"></i>
+              <span id="sidebarCredits">5 kredit</span>
+            </div>
+          </div>
+          <button id="logoutBtn" class="icon-btn danger" title="Chiqish">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+
+        <button id="openAuthFromSidebarBtn" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Kirish / Ro'yxatdan o'tish</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Menyuni ochish">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 id="topbarTitle" class="topbar-title">Zeno AI Studiyasi</h1>
+            <span id="topbarSubtitle" class="topbar-subtitle">Zeno 3.8 Flash • Opus 4.5 • Astra 6</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="topCreditsPill" class="credits-pill" title="Tarifni yangilash">
+            <i class="fa-solid fa-bolt"></i>
+            <span id="topCreditsText">5 kredit</span>
+          </button>
+          <button id="topAdminBtn" class="btn btn-admin-nav btn-sm hidden">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span class="hide-xs">Admin</span>
+          </button>
+          <button id="topUpgradeBtn" class="btn btn-glow btn-sm">
+            <i class="fa-solid fa-crown"></i>
+            <span class="hide-xs">Tariflar</span>
+          </button>
+          <button id="topAuthBtn" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span class="hide-xs">Kirish</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- View 1: Studio (Chat + Image + Docs Generation) -->
+      <section id="studioView" class="view active">
+        <div id="messagesContainer" class="messages-container">
+          <!-- Welcome Hero when empty -->
+          <div id="studioWelcome" class="studio-welcome">
+            <div class="welcome-badge">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Zeno AI — Rasm, Suhbat va Hujjat Studiyasi</span>
+            </div>
+            <h2>Tasavvuringizni <span class="gradient-text">soniyalarda yarating</span></h2>
+            <p>
+              <strong>Gemini Imagen</strong> va <strong>Hugging Face</strong> kuchini birlashtirgan rasm generatori,
+              <strong>Zeno 3.8 Flash</strong>, <strong>Opus 4.5</strong> hamda <strong>Astra 6</strong> modellari va bir bosishda
+              <strong>DOCX, PPTX, Excel</strong> hujjatlar yaratish.
+            </p>
+
+            <div class="quick-prompts">
+              <button class="quick-prompt-chip" data-action="image" data-prompt="Samarqandning tungi Registon maydoni, oltin chiroqlar va yulduzli osmon, kinematografik rasm">
+                <i class="fa-solid fa-mosque"></i>
+                <span>Tungi Registon • Rasm</span>
+              </button>
+              <button class="quick-prompt-chip" data-action="image" data-prompt="Tog'lar ustida uchib yurgan oltin qanotli afsonaviy qush, quyosh botishi, ultra realistik">
+                <i class="fa-solid fa-feather-pointed"></i>
+                <span>Oltin qush • Realistik</span>
+              </button>
+              <button class="quick-prompt-chip" data-action="pptx" data-prompt="Sun'iy intellekt va kelajak kasblari haqida 7 slaydli zamonaviy prezentatsiya">
+                <i class="fa-solid fa-file-powerpoint"></i>
+                <span>PPTX Taqdimot yaratish</span>
+              </button>
+              <button class="quick-prompt-chip" data-action="docx" data-prompt="Zamonaviy biznes reja tuzish bo'yicha to'liq qo'llanma va bosqichlar">
+                <i class="fa-solid fa-file-word"></i>
+                <span>DOCX Hujjat yaratish</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="messagesList" class="messages-list"></div>
+        </div>
+
+        <!-- Composer -->
+        <div class="composer-wrap">
+          <div class="composer-controls">
+            <div class="mode-switcher" role="group" aria-label="Rejim">
+              <button type="button" class="mode-btn active" data-action="image">
+                <i class="fa-solid fa-image"></i>
+                <span>Rasm</span>
+              </button>
+              <button type="button" class="mode-btn" data-action="chat">
+                <i class="fa-solid fa-robot"></i>
+                <span>AI Chat</span>
+              </button>
+              <button type="button" class="mode-btn" data-action="docx">
+                <i class="fa-solid fa-file-word"></i>
+                <span>DOCX</span>
+              </button>
+              <button type="button" class="mode-btn" data-action="pptx">
+                <i class="fa-solid fa-file-powerpoint"></i>
+                <span>PPTX</span>
+              </button>
+              <button type="button" class="mode-btn" data-action="xlsx">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Excel</span>
+              </button>
+            </div>
+
+            <div class="composer-right-pills">
+              <div class="select-pill model-pill" title="Zeno AI modelini tanlang">
+                <i class="fa-solid fa-microchip"></i>
+                <select id="modelSelect" aria-label="AI Model">
+                  <option value="zeno-3.8-flash">Zeno 3.8 Flash (Bepul)</option>
+                  <option value="opus-4.5">Opus 4.5 (Plus+)</option>
+                  <option value="astra-6">Astra 6 (Ultra)</option>
+                </select>
+              </div>
+
+              <div id="imageOptionsBar" class="image-options-bar">
+                <div class="select-pill">
+                  <i class="fa-solid fa-palette"></i>
+                  <select id="styleSelect" aria-label="Rasm uslubi">
+                    <option value="realistic">Realistik</option>
+                    <option value="3d">3D Render</option>
+                    <option value="anime">Anime</option>
+                    <option value="cyberpunk">Kiberpank</option>
+                    <option value="oil">Yog'li bo'yoq</option>
+                    <option value="minimal">Minimalist</option>
+                  </select>
+                </div>
+
+                <div class="select-pill">
+                  <i class="fa-solid fa-crop-simple"></i>
+                  <select id="aspectSelect" aria-label="O'lcham nisbati">
+                    <option value="1:1">1:1 Kvadrat</option>
+                    <option value="16:9">16:9 Keng</option>
+                    <option value="9:16">9:16 Telefon</option>
+                    <option value="4:3">4:3 Klassik</option>
+                  </select>
+                </div>
+
+                <label class="toggle-pill" title="Zeno AI orqali promptni boyitish">
+                  <input type="checkbox" id="autoEnhanceCheck" checked />
+                  <span class="toggle-dot"></span>
+                  <span>Prompt+</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attached File Preview Chip -->
+          <div id="attachedFileChip" class="attached-file-chip hidden">
+            <i class="fa-solid fa-paperclip"></i>
+            <span id="attachedFileName"></span>
+            <button type="button" id="removeAttachedFileBtn" aria-label="Faylni olib tashlash">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <form id="composerForm" class="composer-box">
+            <!-- + Upload / Format Menu Wrapper -->
+            <div class="plus-menu-wrap">
+              <button type="button" id="plusActionBtn" class="icon-btn plus-btn" title="Fayl yuklash yoki DOCX/PPTX/Excel yaratish">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <div id="plusMenu" class="plus-menu hidden">
+                <button type="button" class="plus-menu-item" id="triggerFileUploadBtn">
+                  <i class="fa-solid fa-upload"></i>
+                  <div>
+                    <strong>Fayl yuklash</strong>
+                    <span>DOCX, PPTX, Excel, TXT tahlil qilish</span>
+                  </div>
+                </button>
+                <div class="plus-menu-divider"></div>
+                <button type="button" class="plus-menu-item" data-pick-action="docx">
+                  <i class="fa-solid fa-file-word text-blue"></i>
+                  <div>
+                    <strong>Word (.docx) yaratish</strong>
+                    <span>Referat, maqola, shartnoma</span>
+                  </div>
+                </button>
+                <button type="button" class="plus-menu-item" data-pick-action="pptx">
+                  <i class="fa-solid fa-file-powerpoint text-orange"></i>
+                  <div>
+                    <strong>PowerPoint (.pptx) yaratish</strong>
+                    <span>Slaydlar va taqdimot</span>
+                  </div>
+                </button>
+                <button type="button" class="plus-menu-item" data-pick-action="xlsx">
+                  <i class="fa-solid fa-file-excel text-green"></i>
+                  <div>
+                    <strong>Excel (.xlsx) yaratish</strong>
+                    <span>Jadval va hisob-kitob</span>
+                  </div>
+                </button>
+              </div>
+              <input id="fileUploadInput" type="file" class="hidden" accept=".docx,.pptx,.xlsx,.xls,.txt,.csv,.md,.json" />
+            </div>
+
+            <textarea
+              id="promptInput"
+              rows="1"
+              placeholder="Rasm tavsifini yozing (masalan: Tungi tog'lar ustida oy nuri)..."
+              maxlength="2000"
+            ></textarea>
+
+            <div class="composer-btns">
+              <button type="button" id="enhancePromptBtn" class="icon-btn accent" title="Promptni Zeno AI bilan kuchaytirish">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </button>
+              <button type="submit" id="sendBtn" class="btn btn-primary send-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span class="hide-xs">Yaratish</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- View 2: Gallery -->
+      <section id="galleryView" class="view">
+        <div class="section-header">
+          <div>
+            <h2><i class="fa-solid fa-images"></i> Mening Galereyam</h2>
+            <p>Siz yaratgan barcha rasmlar SQLite bazada va chat tarixida xavfsiz saqlanadi.</p>
+          </div>
+          <button id="refreshGalleryBtn" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Yangilash</span>
+          </button>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+
+      <!-- View 3: Pricing / Tariflar -->
+      <section id="pricingView" class="view">
+        <div class="pricing-hero">
+          <div class="welcome-badge">
+            <i class="fa-solid fa-gem"></i>
+            <span>So'mda qulay tariflar • Tezkor aktivatsiya</span>
+          </div>
+          <h2>Zeno AI kuchli modellari uchun <span class="gradient-text">Tariflar</span></h2>
+          <p>
+            Kerakli tarifda <strong>Aktivlashtirish</strong> tugmasini bosing — darhol
+            <strong>@Halol_rich</strong> lichkasiga tayyor xabar bilan o'tasiz. To'lov chekini tashlashingiz bilan tarifingiz faollashadi!
+          </p>
+        </div>
+
+        <div id="pricingGrid" class="pricing-grid"></div>
+
+        <div class="telegram-notice-card">
+          <div class="notice-icon">
+            <i class="fa-brands fa-telegram"></i>
+          </div>
+          <div class="notice-body">
+            <h3>Qanday faollashtiriladi?</h3>
+            <p>
+              Tarif kartasidagi <strong>Aktivlashtirish</strong> tugmasini bosganingizda Telegramda
+              <code>@Halol_rich</code> lichkasi ochiladi va <em>"Assalomu aleykum, men [Tarif] tarifini olmoqchiman..."</em> xabari avtomatik yozilgan bo'ladi.
+              Xabarni yuboring va to'lov chekini tashlang.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Admin / Moderator Panel -->
+      <section id="adminView" class="view">
+        <div class="section-header">
+          <div>
+            <h2><i class="fa-solid fa-shield-halved"></i> <span id="adminPanelHeading">Admin Panel</span></h2>
+            <p id="adminPanelSubheading">Tariflar, foydalanuvchilar va moderatorlarni boshqarish markazi</p>
+          </div>
+          <button id="refreshAdminBtn" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Yangilash</span>
+          </button>
+        </div>
+
+        <div id="adminStatsGrid" class="admin-stats-grid"></div>
+
+        <div class="admin-quick-grid">
+          <form id="adminAssignPlanForm" class="admin-card">
+            <h3><i class="fa-solid fa-crown"></i> Gmail / Login orqali tarif berish</h3>
+            <div class="admin-form-row">
+              <input id="adminPlanIdentifier" type="text" placeholder="Gmail yoki username (masalan: user@gmail.com)" required />
+              <select id="adminPlanSelect">
+                <option value="free">Bepul</option>
+                <option value="plus">Plus</option>
+                <option value="pro">Pro</option>
+                <option value="ultra">Ultra</option>
+              </select>
+              <input id="adminPlanCredits" type="number" min="0" placeholder="Kredit (ixtiyoriy)" />
+              <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-check"></i>
+                <span>Saqlash</span>
+              </button>
+            </div>
+          </form>
+
+          <form id="adminRoleForm" class="admin-card hidden">
+            <h3><i class="fa-solid fa-user-shield"></i> Gmail / Login orqali moderator tayinlash</h3>
+            <div class="admin-form-row">
+              <input id="adminRoleIdentifier" type="text" placeholder="Gmail yoki username kiriting" required />
+              <select id="adminRoleSelect">
+                <option value="moderator">Moderator qilish</option>
+                <option value="user">Oddiy foydalanuvchi</option>
+              </select>
+              <button type="submit" class="btn btn-glow btn-sm">
+                <i class="fa-solid fa-user-check"></i>
+                <span>Tayinlash</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fa-solid fa-receipt"></i> Tarif aktivatsiya so'rovlari</h3>
+          </div>
+          <div id="adminRequestsList" class="admin-list"></div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fa-solid fa-users"></i> Ro'yxatdan o'tgan foydalanuvchilar</h3>
+            <div class="admin-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="adminUserSearch" type="text" placeholder="Gmail yoki username qidirish..." />
+            </div>
+          </div>
+          <div id="adminUsersList" class="admin-list"></div>
+        </div>
+
+        <div id="adminPlansEditorCard" class="admin-card hidden">
+          <div class="admin-card-header">
+            <h3><i class="fa-solid fa-sliders"></i> Tariflar narxi va sifatini boshqarish</h3>
+          </div>
+          <div id="adminPlansEditorGrid" class="admin-plans-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Auth Modal (Login & Sign Up) -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-backdrop" data-close-modal="authModal"></div>
+    <div class="modal-card auth-card">
+      <button class="modal-close" data-close-modal="authModal" aria-label="Yopish">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="auth-header">
+        <div class="brand-logo lg img-logo">
+          <img src="/zeno-logo.svg" alt="Zeno AI" />
+        </div>
+        <h2 id="authModalTitle">Zeno AI</h2>
+        <p>Chatlar, rasmlar va hujjatlaringizni saqlash uchun tizimga kiring</p>
+      </div>
+
+      <div class="oauth-stack">
+        <a href="/api/auth/google" id="googleLoginBtn" class="btn btn-oauth btn-google btn-block">
+          <svg class="oauth-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.15 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.03 14.02A7.18 7.18 0 0 1 4.65 12c0-.7.13-1.38.38-2.02V6.84H1.03A11.96 11.96 0 0 0 0 12c0 1.93.46 3.76 1.03 5.16l4-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.18 15.3 0 12 0 7.21 0 3.04 2.85 1.03 6.84l4 3.14C6.01 6.94 8.76 4.75 12 4.75Z"/>
+          </svg>
+          <span>Google bilan kirish</span>
+        </a>
+        <a href="/api/auth/github" id="githubLoginBtn" class="btn btn-oauth btn-github btn-block">
+          <i class="fa-brands fa-github"></i>
+          <span>GitHub bilan kirish</span>
+        </a>
+      </div>
+      <div id="oauthError" class="form-error hidden" style="margin-bottom: 12px;"></div>
+
+      <div class="auth-divider"><span>yoki email orqali</span></div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" type="button">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Kirish (Sign In)</span>
+        </button>
+        <button id="tabSignup" class="auth-tab" type="button">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Ro'yxatdan o'tish</span>
+        </button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginIdentifier">Email yoki Username</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input id="loginIdentifier" type="text" placeholder="masalan: azizbek yoki email@gmail.com" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Parol</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input id="loginPassword" type="password" placeholder="Kamida 6 ta belgi" required />
+          </div>
+        </div>
+        <div id="loginError" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span>Tizimga kirish</span>
+        </button>
+      </form>
+
+      <form id="signupForm" class="auth-form hidden">
+        <div class="field">
+          <label for="signupUsername">Username</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-at"></i>
+            <input id="signupUsername" type="text" placeholder="azizbek_ai" minlength="3" maxlength="30" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email manzil</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-envelope"></i>
+            <input id="signupEmail" type="email" placeholder="azizbek@gmail.com" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="signupPassword">Parol</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input id="signupPassword" type="password" placeholder="Kamida 6 ta belgi" minlength="6" required />
+          </div>
+        </div>
+        <div id="signupError" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Ro'yxatdan o'tish (5 ta bepul rasm)</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Telegram Redirect Fallback / Confirmation Modal -->
+  <div id="telegramModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="telegramModal"></div>
+    <div class="modal-card telegram-card">
+      <button class="modal-close" data-close-modal="telegramModal" aria-label="Yopish">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="tg-icon-circle">
+        <i class="fa-brands fa-telegram"></i>
+      </div>
+      <h2 id="tgModalTitle">Tarifni faollashtirish</h2>
+      <p class="tg-desc">
+        <strong>@Halol_rich</strong> lichkasiga quyidagi tayyor xabar bilan o'tilmoqda.
+        Telegram ochilgach xabarni yuboring va to'lov chekini tashlang:
+      </p>
+      <div id="tgPreviewMessage" class="tg-preview-box"></div>
+      <div class="tg-modal-actions">
+        <a id="tgDirectLink" href="https://t.me/Halol_rich" target="_blank" rel="noopener" class="btn btn-telegram btn-block">
+          <i class="fa-brands fa-telegram"></i>
+          <span>@Halol_rich lichkasiga o'tish</span>
+        </a>
+        <button id="tgCopyBtn" type="button" class="btn btn-secondary btn-block">
+          <i class="fa-regular fa-copy"></i>
+          <span>Xabarni nusxalash</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="lightboxModal"></div>
+    <div class="lightbox-card">
+      <button class="modal-close" data-close-modal="lightboxModal" aria-label="Yopish">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="Zeno AI yaratgan rasm" />
+      <div class="lightbox-footer">
+        <p id="lightboxCaption"></p>
+        <a id="lightboxDownload" href="#" download class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-download"></i>
+          <span>Yuklab olish</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
