@@ -23,12 +23,14 @@
   --radius-lg: 22px;
   --sidebar-w: 292px;
   --topbar-h: 64px;
+  --app-height: 100dvh;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -39,6 +41,8 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 h1, h2, h3, .brand-name {
@@ -100,7 +104,7 @@ button, input, select, textarea {
   position: relative;
   z-index: 1;
   display: flex;
-  height: 100dvh;
+  height: var(--app-height);
   width: 100%;
 }
 
@@ -1343,6 +1347,9 @@ button, input, select, textarea {
   position: relative;
   width: 100%;
   max-width: 430px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: #121521;
   border: 1px solid var(--border);
   border-radius: 22px;
@@ -1636,11 +1643,16 @@ button, input, select, textarea {
   display: none;
 }
 
+.mobile-bottom-nav {
+  display: none;
+}
+
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.65);
   z-index: 40;
+  backdrop-filter: blur(4px);
 }
 
 @media (max-width: 900px) {
@@ -1653,6 +1665,9 @@ button, input, select, textarea {
     top: 0;
     left: 0;
     bottom: 0;
+    width: min(86vw, 310px);
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
     z-index: 50;
     transform: translateX(-100%);
   }
@@ -1662,30 +1677,158 @@ button, input, select, textarea {
   }
 
   .topbar {
-    padding: 0 14px;
+    height: calc(58px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 12px 0;
+  }
+
+  .messages-container,
+  .chat-list,
+  #galleryView,
+  #pricingView,
+  #adminView {
+    -webkit-overflow-scrolling: touch;
   }
 
   .messages-container {
-    padding: 16px 12px;
+    padding: 14px 12px;
   }
 
   .msg-bubble {
-    max-width: 88%;
+    max-width: 90%;
+    padding: 11px 13px;
+  }
+
+  .doc-card {
+    flex-wrap: wrap;
+  }
+
+  .doc-card .btn {
+    width: 100%;
   }
 
   .composer-wrap {
-    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    padding: 8px 10px 10px;
+  }
+
+  .composer-controls {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .mode-switcher,
+  .composer-right-pills,
+  .image-options-bar {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mode-switcher::-webkit-scrollbar,
+  .composer-right-pills::-webkit-scrollbar,
+  .image-options-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .composer-right-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form fields (< 16px triggers zoom) */
+  .composer-box textarea,
+  .input-icon-wrap input,
+  .admin-form-row input,
+  .admin-search-box input {
+    font-size: 16px;
+  }
+
+  .plus-menu {
+    width: min(280px, calc(100vw - 24px));
   }
 
   #galleryView,
   #pricingView,
   #adminView {
-    padding: 16px 14px;
+    padding: 16px 12px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .telegram-notice-card {
     flex-direction: column;
     text-align: center;
+  }
+
+  /* Mobile Bottom Tab Bar */
+  .mobile-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-shrink: 0;
+    background: rgba(11, 13, 21, 0.96);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    gap: 4px;
+    z-index: 30;
+  }
+
+  body.keyboard-open .mobile-bottom-nav {
+    display: none;
+  }
+
+  body.keyboard-open .composer-wrap {
+    padding-bottom: 8px;
+  }
+
+  .mob-nav-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    min-height: 44px;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .mob-nav-btn i {
+    font-size: 16px;
+  }
+
+  .mob-nav-btn.active {
+    color: #fff;
+    background: rgba(124, 58, 237, 0.22);
+  }
+
+  .toast-container {
+    top: calc(66px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+    align-items: center;
+  }
+
+  .toast {
+    width: 100%;
+    max-width: 420px;
+    justify-content: center;
   }
 }
 

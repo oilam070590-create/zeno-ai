@@ -1,0 +1,17 @@
+{
+  "name": "Zeno AI Studio",
+  "short_name": "Zeno AI",
+  "description": "Sun'iy Intellekt Rasm, Suhbat va Hujjat Studiyasi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080d",
+  "theme_color": "#07080d",
+  "icons": [
+    {
+      "src": "/zeno-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

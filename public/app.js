@@ -28,6 +28,8 @@ const els = {
   adminNavBtn: document.getElementById('adminNavBtn'),
   adminNavLabel: document.getElementById('adminNavLabel'),
   topAdminBtn: document.getElementById('topAdminBtn'),
+  mobNavBtns: document.querySelectorAll('.mob-nav-btn'),
+  mobAdminBtn: document.getElementById('mobAdminBtn'),
   adminPanelHeading: document.getElementById('adminPanelHeading'),
   adminPanelSubheading: document.getElementById('adminPanelSubheading'),
   refreshAdminBtn: document.getElementById('refreshAdminBtn'),
@@ -142,6 +144,7 @@ function toggleMobileSidebar(open) {
 function switchView(viewName) {
   state.activeView = viewName;
   els.navPills.forEach((btn) => btn.classList.toggle('active', btn.dataset.view === viewName));
+  els.mobNavBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.mobView === viewName));
   els.adminNavBtn?.classList.toggle('active', viewName === 'admin');
   Object.entries(els.views).forEach(([key, el]) => el.classList.toggle('active', key === viewName));
 
@@ -168,6 +171,7 @@ function updateUserUI() {
     els.topAuthBtn.classList.remove('hidden');
     els.adminNavBtn.classList.add('hidden');
     els.topAdminBtn.classList.add('hidden');
+    els.mobAdminBtn?.classList.add('hidden');
     els.topCreditsText.textContent = 'Kirish kerak';
     if (state.activeView === 'admin') switchView('studio');
     return;
@@ -180,10 +184,14 @@ function updateUserUI() {
   const isStaff = Boolean(u.isStaff);
   els.adminNavBtn.classList.toggle('hidden', !isStaff);
   els.topAdminBtn.classList.toggle('hidden', !isStaff);
+  els.mobAdminBtn?.classList.toggle('hidden', !isStaff);
   if (isStaff) {
     const label = u.isAdmin ? 'Admin Panel' : 'Moderator Panel';
     els.adminNavLabel.textContent = label;
     els.topAdminBtn.querySelector('span').textContent = u.isAdmin ? 'Admin' : 'Moder';
+    if (els.mobAdminBtn) {
+      els.mobAdminBtn.querySelector('span').textContent = u.isAdmin ? 'Admin' : 'Moder';
+    }
   } else if (state.activeView === 'admin') {
     switchView('studio');
   }
@@ -1167,8 +1175,45 @@ document.querySelectorAll('[data-close-modal]').forEach((el) => {
   el.addEventListener('click', () => closeModal(el.dataset.closeModal));
 });
 
+els.mobNavBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.mobView;
+    if (target === 'chats') {
+      toggleMobileSidebar(true);
+      return;
+    }
+    switchView(target);
+  });
+});
+
+// Android & iOS soft-keyboard & visualViewport height sync
+function setupMobileViewport() {
+  const updateHeight = () => {
+    const vv = window.visualViewport;
+    if (vv) {
+      document.documentElement.style.setProperty('--app-height', `${vv.height}px`);
+      const keyboardOpen = window.innerHeight - vv.height > 120;
+      document.body.classList.toggle('keyboard-open', keyboardOpen);
+      if (keyboardOpen) {
+        els.messagesContainer.scrollTop = els.messagesContainer.scrollHeight;
+      }
+    }
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateHeight);
+    window.visualViewport.addEventListener('scroll', updateHeight);
+    updateHeight();
+  }
+  els.promptInput?.addEventListener('focus', () => {
+    setTimeout(() => {
+      els.messagesContainer.scrollTop = els.messagesContainer.scrollHeight;
+    }, 260);
+  });
+}
+
 // Boot
 (async function init() {
+  setupMobileViewport();
   try {
     const params = new URLSearchParams(window.location.search);
     const authError = params.get('auth_error');

@@ -14,3 +14,4 @@ try {
   console.error('Xatolik:', err.message);
   process.exit(1);
 }
+// 

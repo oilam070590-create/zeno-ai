@@ -2,8 +2,14 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zeno AI" />
   <title>Zeno AI — Sun'iy Intellekt Rasm, Suhbat va Hujjat Studiyasi</title>
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/zeno-logo.svg" />
 
@@ -444,6 +450,30 @@
           <div id="adminPlansEditorGrid" class="admin-plans-grid"></div>
         </div>
       </section>
+
+      <!-- Mobile Bottom Navigation Bar (Android & iOS thumb comfort) -->
+      <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobil menyu">
+        <button type="button" class="mob-nav-btn active" data-mob-view="studio">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Studiya</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob-view="chats">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Chatlar</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob-view="gallery">
+          <i class="fa-solid fa-images"></i>
+          <span>Galereya</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob-view="pricing">
+          <i class="fa-solid fa-crown"></i>
+          <span>Tariflar</span>
+        </button>
+        <button type="button" id="mobAdminBtn" class="mob-nav-btn hidden" data-mob-view="admin">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Admin</span>
+        </button>
+      </nav>
     </main>
   </div>
 
