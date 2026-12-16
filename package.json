@@ -1,11 +1,10 @@
 {
-  "name": "halol-ai-studio",
-  "version": "1.0.0",
-  "description": "AI rasm yaratish va OpenAI chat studiyasi (SQLite, Express, Font Awesome, Google Fonts)",
+  "name": "zeno-ai",
+  "version": "1.1.0",
+  "description": "Smart study companion and online safety shield for teens",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node scripts/start.js"
   },
   "engines": {
     "node": ">=22.12.0"

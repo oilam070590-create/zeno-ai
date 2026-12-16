@@ -1,12 +1,14 @@
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const { DATA_DIR } = require('./services/storage');
 
-const DB_PATH = path.join(__dirname, 'database.db');
+const DB_PATH = path.join(DATA_DIR, 'database.db');
 const db = new DatabaseSync(DB_PATH);
 
-const ADMIN_EMAIL = 'furqatov74@gmail.com';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
+db.exec('PRAGMA busy_timeout = 5000;');
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA journal_mode = WAL;');
 
@@ -54,6 +56,14 @@ db.exec(`
     created_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS ai_usage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mode TEXT NOT NULL,
+    models_json TEXT NOT NULL,
+    is_demo INTEGER NOT NULL DEFAULT 0,
+    legacy_message_id INTEGER UNIQUE
+  );
+
   CREATE TABLE IF NOT EXISTS plan_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -80,111 +90,162 @@ db.exec(`
   );
 `);
 
-// Safe migration if users or messages tables existed before new columns
-const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
-if (!userCols.includes('role')) {
-  db.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user';");
-}
-if (!userCols.includes('oauth_provider')) {
-  db.exec('ALTER TABLE users ADD COLUMN oauth_provider TEXT;');
-  db.exec('ALTER TABLE users ADD COLUMN oauth_id TEXT;');
-}
-const msgCols = db.prepare('PRAGMA table_info(messages)').all().map((c) => c.name);
-if (!msgCols.includes('file_url')) {
-  db.exec('ALTER TABLE messages ADD COLUMN file_url TEXT;');
-  db.exec('ALTER TABLE messages ADD COLUMN file_name TEXT;');
-  db.exec('ALTER TABLE messages ADD COLUMN file_type TEXT;');
+function transaction(work) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = work();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }
 
-// Enforce exact admin role rule for furqatov74@gmail.com
-db.prepare("UPDATE users SET role = 'admin' WHERE LOWER(email) = ?").run(ADMIN_EMAIL);
-db.prepare("UPDATE users SET role = 'user' WHERE LOWER(email) != ? AND role = 'admin'").run(ADMIN_EMAIL);
+function addColumns(table, columns) {
+  const existing = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name));
+  for (const [name, type] of Object.entries(columns)) {
+    if (!existing.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+  }
+  return existing;
+}
+
+transaction(() => {
+  addColumns('users', {
+    role: "TEXT NOT NULL DEFAULT 'user'",
+    oauth_provider: 'TEXT',
+    oauth_id: 'TEXT',
+    mode: "TEXT NOT NULL DEFAULT 'general_chat'",
+    model_used: 'TEXT'
+  });
+  const old = addColumns('messages', {
+    file_url: 'TEXT',
+    file_name: 'TEXT',
+    file_type: 'TEXT',
+    mode: "TEXT NOT NULL DEFAULT 'general_chat'",
+    model_used: 'TEXT',
+    reply_json: 'TEXT'
+  });
+  if (!old.has('mode')) {
+    db.exec(`
+      UPDATE messages AS m
+      SET mode = CASE
+        WHEN m.image_url IS NOT NULL THEN 'visual_aid'
+        WHEN m.file_type IN ('docx','pptx','xlsx') THEN m.file_type
+        WHEN m.role = 'user' AND m.content LIKE '[Create DOCX]%' THEN 'docx'
+        WHEN m.role = 'user' AND m.content LIKE '[Create PPTX]%' THEN 'pptx'
+        WHEN m.role = 'user' AND m.content LIKE '[Create XLSX]%' THEN 'xlsx'
+        ELSE COALESCE((
+          SELECT CASE c.mode WHEN 'image' THEN 'visual_aid' WHEN 'chat' THEN 'general_chat' ELSE c.mode END
+          FROM chats c WHERE c.id = m.chat_id
+        ), 'general_chat')
+      END
+    `);
+  }
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY);
+    INSERT OR IGNORE INTO ai_usage (mode, models_json, legacy_message_id)
+    SELECT mode, CASE
+      WHEN model_used = 'Gemini 2.5 Flash vs GPT-5 nano' THEN json_array('Gemini 2.5 Flash', 'GPT-5 nano')
+      WHEN NULLIF(model_used, '') IS NOT NULL THEN json_array(model_used)
+      ELSE '[]' END, id
+    FROM messages
+    WHERE role = 'assistant' AND NOT EXISTS (
+      SELECT 1 FROM app_migrations WHERE name = 'ai_usage_v1'
+    );
+    INSERT OR IGNORE INTO app_migrations VALUES ('ai_usage_v1');
+  `);
+  if (ADMIN_EMAIL) {
+    db.prepare("UPDATE users SET role = 'admin' WHERE LOWER(email) = ? AND COALESCE(oauth_provider, '') != 'demo'").run(ADMIN_EMAIL);
+  }
+  db.prepare("UPDATE users SET role = 'user' WHERE LOWER(email) != ? AND role = 'admin'").run(ADMIN_EMAIL);
+});
 
 const DEFAULT_PLANS = [
   {
     id: 'free',
-    name: 'Bepul',
+    name: 'Free',
     priceUzs: 0,
-    priceLabel: "0 so'm",
-    period: 'boshlang‘ich',
-    credits: 5,
+    priceLabel: '0 UZS',
+    period: 'starter',
+    credits: 10,
     unlimited: false,
     maxResolution: 768,
     steps: 4,
-    qualityLabel: 'HD Sifat (768px)',
+    qualityLabel: 'HD Quality (768px)',
     badge: 'Start',
     sortOrder: 0,
     features: [
-      '5 ta bepul rasm yaratish',
-      'Zeno 3.8 Flash AI suhbat va Gemini Imagen + FLUX',
-      'HD 768px tiniq sifat',
-      'Chatlar va fayllar bazada saqlanadi'
+      '10 free AI study visuals',
+      'General Chat, Study Coach & Scam Guard modes',
+      'Zeno Flash and Zeno Nano model selection',
+      'Saved SQLite chat history & visual gallery'
     ]
   },
   {
     id: 'plus',
     name: 'Plus',
     priceUzs: 49000,
-    priceLabel: "49 000 so'm",
-    period: 'oyiga',
+    priceLabel: '49,000 UZS',
+    period: 'month',
     credits: 100,
     unlimited: false,
     maxResolution: 1024,
     steps: 4,
     qualityLabel: 'Full HD (1024px)',
-    badge: 'Ommabop',
+    badge: 'Popular',
     sortOrder: 1,
     features: [
-      '100 ta yuqori sifatli rasm / oy',
-      'Zeno 3.8 Flash + Opus 4.5 modellari',
-      'Hugging Face + Gemini Imagen kuchaytirilgan rasm',
-      'DOCX, PPTX, Excel hujjat yaratish va yuklash'
+      '100 Full HD visuals / month',
+      'Zeno Visual image generation',
+      'Compare Zeno Flash and Zeno Nano',
+      'DOCX, PPTX & Excel study document export'
     ]
   },
   {
     id: 'pro',
     name: 'Pro',
     priceUzs: 129000,
-    priceLabel: "129 000 so'm",
-    period: 'oyiga',
+    priceLabel: '129,000 UZS',
+    period: 'month',
     credits: 400,
     unlimited: false,
     maxResolution: 1024,
     steps: 6,
     qualityLabel: 'Ultra HD (1024px • 6x)',
-    badge: 'Tavsiya',
+    badge: 'Best Value',
     sortOrder: 2,
     features: [
-      '400 ta Ultra HD rasm / oy',
-      'Opus 4.5 Pro + Hugging Face & Gemini Imagen birgalikda',
-      '6 bosqichli chuqur render va barcha nisbatlar',
-      'Cheksiz DOCX, PPTX, Excel eksport va fayl tahlili'
+      '400 Ultra HD study visuals / month',
+      'Zeno Visual study illustrations',
+      '6-step deep render & all aspect ratios',
+      'Unlimited DOCX, PPTX & Excel exports + file analysis'
     ]
   },
   {
     id: 'ultra',
     name: 'Ultra',
     priceUzs: 249000,
-    priceLabel: "249 000 so'm",
-    period: 'oyiga',
+    priceLabel: '249,000 UZS',
+    period: 'month',
     credits: 999999,
     unlimited: true,
     maxResolution: 1280,
     steps: 8,
-    qualityLabel: 'Astra 6 Ultra (1280px • 8x)',
+    qualityLabel: 'Ultra HD (1280px)',
     badge: 'VIP',
     sortOrder: 3,
     features: [
-      'Cheksiz rasm va AI suhbat imkoniyati',
-      'Eksklyuziv Astra 6 flagman modeli (hamma imkoniyatlar)',
-      'Maksimal 1280px + Hugging Face & Gemini Imagen sintezi',
-      'Cheksiz DOCX, PPTX, Excel yaratish va VIP navbat'
+      'Unlimited visuals & AI coaching',
+      'Zeno Flash and Zeno Nano comparison',
+      'Zeno Visual images up to 1280px',
+      'Word, PowerPoint and Excel exports'
     ]
   }
 ];
 
 function formatUzs(amount) {
-  return `${Number(amount).toLocaleString('ru-RU').replace(/,/g, ' ')} so'm`;
+  return `${Number(amount).toLocaleString('en-US')} UZS`;
 }
 
 // Seed plans if empty, and upgrade legacy low-step free defaults if untouched
@@ -212,16 +273,11 @@ if (existingPlansCount === 0) {
     );
   }
 } else {
-  // Upgrade old default 512px/2-step free plan and replace legacy GPT-5 Nano label in feature text
-  db.prepare("UPDATE plans SET max_resolution = 768, steps = 4, quality_label = 'HD Sifat (768px)' WHERE id = 'free' AND max_resolution = 512 AND steps = 2").run();
-  db.prepare("UPDATE plans SET max_resolution = 1024, quality_label = 'Full HD (1024px)' WHERE id = 'plus' AND max_resolution = 768").run();
-  for (const p of DEFAULT_PLANS) {
-    const existing = db.prepare('SELECT features_json FROM plans WHERE id = ?').get(p.id);
-    if (existing && /GPT-5 Nano|FLUX generatsiya|4K Daraja/i.test(existing.features_json)) {
-      db.prepare('UPDATE plans SET features_json = ?, quality_label = ? WHERE id = ?').run(
-        JSON.stringify(p.features),
-        p.qualityLabel,
-        p.id
+  for (const plan of DEFAULT_PLANS) {
+    const existing = db.prepare('SELECT name, features_json, quality_label FROM plans WHERE id = ?').get(plan.id);
+    if (existing && /Astra 6|Opus 4.5|Zeno Imagen|Zeno Face|FLUX|rasm|bepul|oyiga|cheksiz/i.test(Object.values(existing).join(' '))) {
+      db.prepare('UPDATE plans SET name = ?, period = ?, features_json = ?, quality_label = ? WHERE id = ?').run(
+        plan.name, plan.period, JSON.stringify(plan.features), plan.qualityLabel, plan.id
       );
     }
   }
@@ -239,7 +295,7 @@ function rowToPlan(row) {
     id: row.id,
     name: row.name,
     priceUzs: row.price_uzs,
-    priceLabel: row.price_label,
+    priceLabel: formatUzs(row.price_uzs),
     period: row.period,
     credits: row.credits,
     unlimited: Boolean(row.unlimited),
@@ -263,7 +319,7 @@ function getPlanById(planId) {
 
 function updatePlanConfig(planId, updates) {
   const current = getPlanById(planId);
-  if (!current) throw new Error('Tarif topilmadi');
+  if (!current) throw new Error('Plan not found');
 
   const priceUzs = updates.priceUzs !== undefined ? Math.max(0, Math.round(Number(updates.priceUzs))) : current.priceUzs;
   const priceLabel = updates.priceUzs !== undefined ? formatUzs(priceUzs) : current.priceLabel;
@@ -319,13 +375,26 @@ function createUser({ username, email, password }) {
 }
 
 function getUserById(id) {
-  return db.prepare('SELECT id, username, email, plan, credits, role, created_at FROM users WHERE id = ?').get(id) || null;
+  return db.prepare('SELECT id, username, email, plan, credits, role, mode, model_used, oauth_provider, created_at FROM users WHERE id = ?').get(id) || null;
+}
+
+function createDemoUser() {
+  const now = new Date().toISOString();
+  const suffix = crypto.randomBytes(8).toString('hex');
+  const username = `guest_${suffix}`;
+  const email = `${username}@demo.zeno.ai`;
+  const unguessableHash = `demo:${crypto.randomBytes(24).toString('hex')}`;
+  const info = db.prepare(`
+    INSERT INTO users (username, email, password_hash, plan, credits, role, mode, oauth_provider, created_at)
+    VALUES (?, ?, ?, 'free', 15, 'user', 'study_coach', 'demo', ?)
+  `).run(username, email, unguessableHash, now);
+  return getUserById(info.lastInsertRowid);
 }
 
 function getUserByIdentifier(identifier) {
   const normalized = identifier.trim().toLowerCase();
   return db.prepare(`
-    SELECT id, username, email, password_hash, plan, credits, role, created_at
+    SELECT id, username, email, password_hash, plan, credits, role, mode, model_used, oauth_provider, created_at
     FROM users
     WHERE LOWER(email) = ? OR LOWER(username) = ?
   `).get(normalized, normalized) || null;
@@ -334,16 +403,20 @@ function getUserByIdentifier(identifier) {
 function findOrCreateOAuthUser({ provider, providerId, email, suggestedUsername }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail) {
-    throw new Error('OAuth hisobingizda email manzili topilmadi');
+    throw new Error('This account has no verified email address');
   }
 
-  let existing = db.prepare('SELECT id, username, email, plan, credits, role, created_at FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
+  const known = db.prepare('SELECT id FROM users WHERE oauth_provider = ? AND oauth_id = ?').get(provider, String(providerId));
+  if (known) return { user: getUserById(known.id), isNew: false };
+  const existing = db.prepare('SELECT id FROM users WHERE LOWER(email) = ?').get(normalizedEmail);
   if (existing) {
-    if (normalizedEmail === ADMIN_EMAIL && existing.role !== 'admin') {
-      db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(existing.id);
-      existing.role = 'admin';
+    const record = getUserById(existing.id);
+    if (!record.oauth_provider) {
+      db.prepare('UPDATE users SET oauth_provider = ?, oauth_id = ? WHERE id = ?').run(provider, String(providerId), record.id);
+    } else if (record.oauth_provider === provider || record.oauth_provider === 'demo') {
+      throw new Error('This account is linked to a different identity.');
     }
-    return { user: existing, isNew: false };
+    return { user: getUserById(record.id), isNew: false };
   }
 
   const baseName = String(suggestedUsername || normalizedEmail.split('@')[0])
@@ -382,7 +455,7 @@ function createSession(userId) {
 function getUserBySession(token) {
   if (!token) return null;
   const row = db.prepare(`
-    SELECT u.id, u.username, u.email, u.plan, u.credits, u.role, u.created_at, s.expires_at
+    SELECT u.id, u.username, u.email, u.plan, u.credits, u.role, u.mode, u.model_used, u.oauth_provider, u.created_at, s.expires_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token = ?
@@ -446,7 +519,7 @@ function deleteChatForUser(chatId, userId) {
 
 function getMessages(chatId) {
   return db.prepare(`
-    SELECT id, chat_id, role, content, enhanced_prompt, image_url, file_url, file_name, file_type, model_used, quality, aspect_ratio, created_at
+    SELECT id, chat_id, role, content, enhanced_prompt, image_url, file_url, file_name, file_type, mode, model_used, quality, aspect_ratio, reply_json, created_at
     FROM messages
     WHERE chat_id = ?
     ORDER BY id ASC
@@ -462,21 +535,49 @@ function addMessage({
   fileUrl = null,
   fileName = null,
   fileType = null,
+  mode = 'general_chat',
   modelUsed = null,
   quality = null,
-  aspectRatio = null
+  aspectRatio = null,
+  details = null
 }) {
   const now = new Date().toISOString();
   const info = db.prepare(`
-    INSERT INTO messages (chat_id, role, content, enhanced_prompt, image_url, file_url, file_name, file_type, model_used, quality, aspect_ratio, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(chatId, role, content, enhancedPrompt, imageUrl, fileUrl, fileName, fileType, modelUsed, quality, aspectRatio, now);
+    INSERT INTO messages (chat_id, role, content, enhanced_prompt, image_url, file_url, file_name, file_type, mode, model_used, quality, aspect_ratio, reply_json, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(chatId, role, content, enhancedPrompt, imageUrl, fileUrl, fileName, fileType, mode, modelUsed, quality, aspectRatio, details ? JSON.stringify(details) : null, now);
   return db.prepare('SELECT * FROM messages WHERE id = ?').get(info.lastInsertRowid);
 }
 
-function decrementUserCredit(userId) {
-  db.prepare('UPDATE users SET credits = MAX(0, credits - 1) WHERE id = ?').run(userId);
-  return getUserById(userId);
+function reserveVisualCredit(userId) {
+  return db.prepare('UPDATE users SET credits = credits - 1 WHERE id = ? AND credits > 0').run(userId).changes > 0;
+}
+
+function restoreVisualCredit(userId) {
+  db.prepare('UPDATE users SET credits = credits + 1 WHERE id = ?').run(userId);
+}
+
+function recordUsage(mode, models, demo) {
+  db.prepare('INSERT INTO ai_usage (mode, models_json, is_demo) VALUES (?, ?, ?)').run(mode, JSON.stringify(models), demo ? 1 : 0);
+}
+
+function saveExchange({ chatId, userId, title, userMessage, assistantMessage, models, demo }) {
+  return transaction(() => {
+    const userReply = addMessage({ ...userMessage, chatId, role: 'user' });
+    const assistantReply = addMessage({ ...assistantMessage, chatId, role: 'assistant' });
+    const { mode, modelUsed } = assistantMessage;
+    db.prepare('UPDATE users SET mode = ?, model_used = ? WHERE id = ?').run(mode, modelUsed, userId);
+    recordUsage(mode, models, demo);
+    updateChatTimestamp(chatId, title);
+    return { userMessage: userReply, assistantMessage: assistantReply, user: getUserById(userId) };
+  });
+}
+
+function ownsGeneratedFile(userId, url) {
+  return Boolean(db.prepare(`
+    SELECT 1 FROM messages m JOIN chats c ON m.chat_id = c.id
+    WHERE c.user_id = ? AND (m.image_url = ? OR m.file_url = ?)
+  `).get(userId, url, url));
 }
 
 function createPlanRequest(userId, planId, amountUzs) {
@@ -511,9 +612,9 @@ function listUserGallery(userId) {
 
 function setUserPlan(identifier, planId, customCredits) {
   const plan = getPlanById(planId);
-  if (!plan) throw new Error(`Noma'lum tarif: ${planId}`);
+  if (!plan) throw new Error(`Unknown plan.`);
   const user = getUserByIdentifier(identifier);
-  if (!user) throw new Error(`Foydalanuvchi topilmadi: ${identifier}`);
+  if (!user) throw new Error(`User not found: ${identifier}`);
   const creditsToSet = customCredits !== undefined && customCredits !== null && customCredits !== ''
     ? Math.max(0, Math.round(Number(customCredits)))
     : plan.credits;
@@ -528,12 +629,12 @@ function setUserPlan(identifier, planId, customCredits) {
 
 function setUserRole(identifier, role) {
   if (!['user', 'moderator'].includes(role)) {
-    throw new Error("Rol faqat 'user' yoki 'moderator' bo'lishi mumkin");
+    throw new Error("Choose User or Moderator.");
   }
   const user = getUserByIdentifier(identifier);
-  if (!user) throw new Error(`Foydalanuvchi topilmadi: ${identifier}`);
+  if (!user) throw new Error(`User not found: ${identifier}`);
   if (user.email.toLowerCase() === ADMIN_EMAIL) {
-    throw new Error("Asosiy admin rolini o'zgartirib bo'lmaydi");
+    throw new Error("The administrator role cannot be changed.");
   }
   db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, user.id);
   return getUserById(user.id);
@@ -550,7 +651,7 @@ function listAllUsers(search = '') {
     `).all(q, q);
   }
   return db.prepare(`
-    SELECT id, username, email, plan, credits, role, created_at
+    SELECT id, username, email, plan, credits, role, mode, model_used, oauth_provider, created_at
     FROM users
     ORDER BY id DESC
   `).all();
@@ -569,9 +670,9 @@ function listAllPlanRequests() {
 
 function updatePlanRequestStatus(requestId, status) {
   const reqRow = db.prepare('SELECT * FROM plan_requests WHERE id = ?').get(requestId);
-  if (!reqRow) throw new Error("So'rov topilmadi");
+  if (!reqRow) throw new Error("Request not found");
   if (!['approved', 'rejected', 'pending'].includes(status)) {
-    throw new Error("Noto'g'ri holat");
+    throw new Error("Invalid request status.");
   }
   db.prepare('UPDATE plan_requests SET status = ? WHERE id = ?').run(status, requestId);
   if (status === 'approved') {
@@ -586,9 +687,27 @@ function updatePlanRequestStatus(requestId, status) {
 function getAdminStats() {
   const totalUsers = db.prepare('SELECT COUNT(*) AS cnt FROM users').get().cnt;
   const totalModerators = db.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role = 'moderator'").get().cnt;
+  const totalRequests = db.prepare("SELECT COUNT(*) AS cnt FROM ai_usage").get().cnt;
+  const demoRequests = db.prepare("SELECT COUNT(*) AS cnt FROM ai_usage WHERE is_demo = 1").get().cnt;
   const totalImages = db.prepare('SELECT COUNT(*) AS cnt FROM messages WHERE image_url IS NOT NULL').get().cnt;
   const pendingRequests = db.prepare("SELECT COUNT(*) AS cnt FROM plan_requests WHERE status = 'pending'").get().cnt;
-  return { totalUsers, totalModerators, totalImages, pendingRequests };
+  const modeBreakdown = db.prepare(`
+    SELECT mode, COUNT(*) AS cnt FROM ai_usage GROUP BY mode ORDER BY cnt DESC, mode
+  `).all();
+  const modelRows = db.prepare(`
+    SELECT model.value AS model, COUNT(*) AS cnt
+    FROM ai_usage, json_each(ai_usage.models_json) AS model
+    GROUP BY model.value ORDER BY cnt DESC, model.value
+  `).all();
+  const totalModelCalls = modelRows.reduce((sum, row) => sum + row.cnt, 0);
+  return {
+    totalUsers, totalModerators, totalRequests, demoRequests, totalImages, pendingRequests,
+    mostUsedMode: modeBreakdown[0]?.mode || null,
+    modeBreakdown,
+    modelBreakdown: modelRows.map(({ model, cnt }) => ({
+      model, count: cnt, percent: Math.round(cnt / totalModelCalls * 1000) / 10
+    }))
+  };
 }
 
 module.exports = {
@@ -599,6 +718,7 @@ module.exports = {
   updatePlanConfig,
   verifyPassword,
   createUser,
+  createDemoUser,
   findOrCreateOAuthUser,
   getUserById,
   getUserByIdentifier,
@@ -612,7 +732,11 @@ module.exports = {
   deleteChatForUser,
   getMessages,
   addMessage,
-  decrementUserCredit,
+  reserveVisualCredit,
+  restoreVisualCredit,
+  recordUsage,
+  saveExchange,
+  ownsGeneratedFile,
   createPlanRequest,
   listPlanRequests,
   listUserGallery,

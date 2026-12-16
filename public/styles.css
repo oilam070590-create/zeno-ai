@@ -1,3 +1,17 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/vendor/fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/vendor/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
   --bg-base: #07080d;
   --bg-surface: rgba(16, 19, 29, 0.84);
@@ -2085,3 +2099,165 @@ button, input, select, textarea {
     display: none;
   }
 }
+
+/* Study workspace */
+html[data-theme="dark"] { color-scheme: dark; }
+
+.hero-mark {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  background: var(--bg-card);
+}
+
+.studio-welcome h2 {
+  max-width: 680px;
+  margin-inline: auto;
+  font-size: clamp(29px, 4.5vw, 55px);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.studio-welcome p { max-width: 530px; }
+.hero-demo { margin-bottom: 24px; min-height: 44px; }
+
+.quick-prompts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 530px);
+  margin-inline: auto;
+}
+
+.quick-prompt-chip { text-align: left; min-height: 46px; }
+.quick-prompt-chip:nth-child(2) i { color: var(--primary-light); }
+.quick-prompt-chip:nth-child(3) i { color: var(--success); }
+.quick-prompt-chip:nth-child(4) i { color: var(--warning); }
+
+.mode-switcher { gap: 3px; }
+
+.mode-btn { min-height: 34px; }
+.mode-btn:not(.active):hover { background: var(--bg-elevated); }
+.mode-hint { font-size: 12px; color: var(--text-muted); }
+
+.message-meta {
+  margin-bottom: 9px;
+  color: var(--primary-light);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comparison-grid {
+  display: grid;
+  width: min(100%, 690px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.comparison-card {
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.comparison-card h3 { font-size: 14px; margin-bottom: 9px; }
+.msg-bubble { min-width: 0; overflow-wrap: anywhere; }
+
+.risk-card {
+  --risk-color: var(--success);
+  display: grid;
+  gap: 10px;
+}
+
+.risk-card[data-level="medium"] { --risk-color: var(--warning); }
+.risk-card[data-level="high"] { --risk-color: var(--danger); }
+.risk-heading { color: var(--risk-color); font-weight: 800; font-size: 19px; }
+.risk-card meter { display: block; width: 100%; accent-color: var(--risk-color); }
+.risk-card meter::-webkit-meter-optimum-value { background: var(--risk-color); }
+.risk-card ul { padding-inline-start: 20px; }
+.risk-card small { color: var(--text-muted); }
+
+.settings-card { width: min(420px, calc(100vw - 32px)); }
+.settings-card h2 { margin-bottom: 18px; }
+.settings-card label { display: block; margin: 12px 0 6px; color: var(--text-muted); }
+.settings-card select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-elevated);
+}
+
+#openTelegramBtn[aria-disabled="true"] { cursor: help; }
+#authDemoBtn { margin-bottom: 12px; }
+.usage-breakdown > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; }
+.usage-breakdown > div + div { border-top: 1px solid var(--border); }
+.usage-breakdown strong { flex-shrink: 0; }
+.usage-breakdown p { color: var(--text-muted); padding-block: 8px; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toggle-pill input { display: inline-block; width: 14px; height: 14px; accent-color: var(--primary); }
+.toggle-dot { display: none; }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f7f7fc;
+  --bg-surface: #ffffff;
+  --bg-card: #fcfcff;
+  --bg-elevated: #ececf7;
+  --border: #dadbea;
+  --border-strong: #c1b7e6;
+  --text-main: #20213f;
+  --text-muted: #4d5571;
+  --text-dim: #626c84;
+  --primary: #6337c9;
+  --primary-light: #6242ae;
+  --accent: #03728c;
+  --success: #087759;
+  --warning: #855300;
+  --danger: #b52536;
+}
+
+[data-theme="light"] .ambient-bg { opacity: 0.22; }
+[data-theme="light"] .sidebar,
+[data-theme="light"] .topbar,
+[data-theme="light"] .mobile-bottom-nav,
+[data-theme="light"] .composer-wrap { background: var(--bg-surface); }
+[data-theme="light"] .gradient-text { background-image: linear-gradient(135deg, #6742b8, #04788f); }
+[data-theme="light"] .composer-box { box-shadow: 0 4px 14px rgba(37, 40, 74, .08); }
+[data-theme="light"] .plus-btn { color: var(--primary-light); }
+[data-theme="light"] .select-pill select option { background: var(--bg-surface); color: var(--text-main); }
+[data-theme="light"] .msg-row.user .msg-bubble { background: #edebfc; color: var(--text-main); }
+[data-theme="light"] .attached-file-chip { color: var(--accent); }
+[data-theme="light"] .modal-card,
+[data-theme="light"] .btn-oauth,
+[data-theme="light"] .input-icon-wrap { background: var(--bg-surface); color: var(--text-main); }
+[data-theme="light"] .plan-badge,
+[data-theme="light"] .status-badge,
+[data-theme="light"] .role-badge { color: var(--text-main); }
+[data-theme="light"] .plan-card.vip { background: var(--bg-card); }
+[data-theme="light"] .chat-delete-btn { color: var(--text-dim); }
+
+@media (max-width: 700px) {
+  .topbar-right { gap: 4px; }
+  #topUpgradeBtn, #topCreditsPill { display: none; }
+  #openTelegramBtn { padding-inline: 8px; font-size: 11px; }
+  .studio-welcome { padding-block: 8px; }
+  .hero-mark { margin-bottom: 12px; width: 54px; height: 54px; border-radius: 17px; }
+  .hero-mark img { width: 41px; height: 41px; }
+  .studio-welcome p { margin-bottom: 12px; font-size: 14px; }
+  .hero-demo { margin-bottom: 14px; font-size: 12px; white-space: normal; }
+  .mode-switcher { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mode-btn { white-space: normal; text-align: left; }
+  .quick-prompt-chip { padding: 8px; font-size: 11px; }
+  .comparison-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-theme="light"] .mob-nav-btn.active { color: #442489; }

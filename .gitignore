@@ -1,6 +1,13 @@
 node_modules/
+.venv/
+__pycache__/
+*.py[cod]
 .env
+.env.*
+!.env.example
 *.db
 *.db-wal
 *.db-shm
-public/generated/
+data/
+generated/
+public/downloads/

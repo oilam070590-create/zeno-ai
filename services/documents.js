@@ -7,8 +7,7 @@ const ExcelJS = require('exceljs');
 const mammoth = require('mammoth');
 const { chatWithZenoAI } = require('./ai');
 
-const GENERATED_DIR = path.join(__dirname, '..', 'public', 'generated');
-fs.mkdirSync(GENERATED_DIR, { recursive: true });
+const { GENERATED_DIR } = require('./storage');
 
 function safeJsonParse(rawText) {
   const cleaned = rawText
@@ -19,18 +18,18 @@ function safeJsonParse(rawText) {
   const firstBrace = cleaned.indexOf('{');
   const lastBrace = cleaned.lastIndexOf('}');
   if (firstBrace === -1 || lastBrace === -1) {
-    throw new Error("Hujjat strukturasini JSON ko'rinishida olib bo'lmadi");
+    throw new Error("Unable to read the document structure.");
   }
   return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
 }
 
 function slugify(text) {
   return (
-    String(text || 'zeno-hujjat')
+    String(text || 'zeno-document')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
-      .slice(0, 36) || 'zeno-hujjat'
+      .slice(0, 36) || 'zeno-document'
   );
 }
 
@@ -91,13 +90,13 @@ async function extractTextFromUpload(file) {
 /**
  * Generates a real downloadable DOCX, PPTX, or XLSX document from a user prompt.
  */
-async function generateOfficeDocument({ format, topic, uploadedContext = '', userPlan = 'free', modelId = 'zeno-3.8-flash' }) {
+async function generateOfficeDocument({ format, topic, uploadedContext = '', modelId = 'auto', language = 'en', allowDemo = false }) {
   const fmt = String(format || '').toLowerCase();
   if (!['docx', 'pptx', 'xlsx'].includes(fmt)) {
-    throw new Error("Faqat docx, pptx yoki xlsx formatlari qo'llab-quvvatlanadi");
+    throw new Error('Only docx, pptx, or xlsx formats are supported');
   }
 
-  const contextBlock = uploadedContext ? `\n\nYuklangan fayl mazmuni:\n${uploadedContext.slice(0, 6000)}` : '';
+  const contextBlock = uploadedContext ? `\n\nUploaded file content:\n${uploadedContext.slice(0, 6000)}` : '';
   let schemaInstruction = '';
 
   if (fmt === 'docx') {
@@ -111,9 +110,11 @@ async function generateOfficeDocument({ format, topic, uploadedContext = '', use
       'Return ONLY valid JSON for an Excel spreadsheet: {"sheetName":"Data","title":"...","columns":["Col1","Col2","Col3"],"rows":[["val1","val2","val3"]]}. Include realistic structured rows (8-15 rows) in the user language.';
   }
 
-  const { content, modelLabel } = await chatWithZenoAI({
-    userPlan,
+  const { content, modelLabel, models, demo = false } = await chatWithZenoAI({
     modelId,
+    language,
+    allowDemo,
+    demoFormat: fmt,
     systemPrompt: `You are Zeno AI Document Architect. ${schemaInstruction} Do NOT wrap with commentary, return raw JSON only.`,
     messages: [{ role: 'user', content: `${topic}${contextBlock}` }]
   });
@@ -184,8 +185,8 @@ async function generateOfficeDocument({ format, topic, uploadedContext = '', use
       fileUrl: `/generated/${fileName}`,
       fileName: `${baseSlug}.docx`,
       fileType: 'docx',
-      summary: `"${spec.title || topic}" Word (DOCX) hujjati tayyorlandi (${(spec.sections || []).length} ta bo'lim).`,
-      modelLabel
+      summary: `"${spec.title || topic}" Word (DOCX) document is ready (${(spec.sections || []).length} sections).`,
+      modelLabel, models, demo
     };
   }
 
@@ -229,7 +230,7 @@ async function generateOfficeDocument({ format, topic, uploadedContext = '', use
       const slide = pptx.addSlide();
       slide.background = { color: '111827' };
       slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: '1E1B4B' } });
-      slide.addText(`${idx + 1}. ${s.title || 'Slayd'}`, {
+      slide.addText(`${idx + 1}. ${s.title || 'Slide'}`, {
         x: 0.6,
         y: 0.2,
         w: 8.8,
@@ -268,15 +269,15 @@ async function generateOfficeDocument({ format, topic, uploadedContext = '', use
       fileUrl: `/generated/${fileName}`,
       fileName: `${baseSlug}.pptx`,
       fileType: 'pptx',
-      summary: `"${spec.title || topic}" PowerPoint (PPTX) taqdimoti yaratildi (${(spec.slides || []).length} ta slayd).`,
-      modelLabel
+      summary: `"${spec.title || topic}" PowerPoint (PPTX) presentation is ready (${(spec.slides || []).length} slides).`,
+      modelLabel, models, demo
     };
   }
 
   // XLSX
   const wb = new ExcelJS.Workbook();
-  const sheet = wb.addWorksheet((spec.sheetName || 'Zeno Jadval').slice(0, 30));
-  const cols = Array.isArray(spec.columns) && spec.columns.length ? spec.columns : ['Nomi', 'Qiymat', 'Izoh'];
+  const sheet = wb.addWorksheet((spec.sheetName || 'Zeno Sheet').replace(/[\\/:*?\[\]]/g, ' ').trim().slice(0, 30) || 'Study notes');
+  const cols = Array.isArray(spec.columns) && spec.columns.length ? spec.columns : ['Name', 'Value', 'Notes'];
 
   if (spec.title) {
     sheet.addRow([spec.title]);
@@ -314,8 +315,8 @@ async function generateOfficeDocument({ format, topic, uploadedContext = '', use
     fileUrl: `/generated/${fileName}`,
     fileName: `${baseSlug}.xlsx`,
     fileType: 'xlsx',
-    summary: `"${spec.title || topic}" Excel (XLSX) jadvali yaratildi (${(spec.rows || []).length} ta qator).`,
-    modelLabel
+    summary: `"${spec.title || topic}" Excel (XLSX) spreadsheet is ready (${(spec.rows || []).length} rows).`,
+    modelLabel, models, demo
   };
 }
 

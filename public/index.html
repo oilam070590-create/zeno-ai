@@ -1,26 +1,21 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#07080d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zeno AI" />
-  <title>Zeno AI — Sun'iy Intellekt Rasm, Suhbat va Hujjat Studiyasi</title>
+  <title>Zeno AI — Smart Study Companion &amp; Online Safety Shield for Teens</title>
+  <meta name="description" content="Study for exams, check suspicious messages, and create learning visuals with Zeno AI." />
+  <script src="/i18n.js"></script>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/zeno-logo.svg" />
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Font Awesome 6 Free Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -43,10 +38,10 @@
           </div>
           <div class="brand-text">
             <span class="brand-name">Zeno AI</span>
-            <span class="brand-sub">Multi-Engine Studio</span>
+            <span class="brand-sub">Study &amp; Safety</span>
           </div>
         </a>
-        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Menyuni yopish">
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close menu">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -54,26 +49,26 @@
       <div class="sidebar-actions">
         <button id="newImageChatBtn" class="btn btn-primary btn-block">
           <i class="fa-solid fa-plus"></i>
-          <span>Yangi rasm chati</span>
+          <span>New visual session</span>
         </button>
         <button id="newAiChatBtn" class="btn btn-secondary btn-block">
           <i class="fa-solid fa-comments"></i>
-          <span>Yangi AI suhbat</span>
+          <span>New conversation</span>
         </button>
       </div>
 
       <div class="sidebar-nav-tabs">
         <button class="nav-pill active" data-view="studio">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span>Studiya</span>
+          <span>Workspace</span>
         </button>
         <button class="nav-pill" data-view="gallery">
           <i class="fa-solid fa-images"></i>
-          <span>Galereya</span>
+          <span>Gallery</span>
         </button>
         <button class="nav-pill" data-view="pricing">
           <i class="fa-solid fa-crown"></i>
-          <span>Tariflar</span>
+          <span>Plans</span>
         </button>
       </div>
 
@@ -83,14 +78,14 @@
       </button>
 
       <div class="sidebar-section-label">
-        <span><i class="fa-solid fa-clock-rotate-left"></i> Saqlangan chatlar</span>
+        <span><i class="fa-solid fa-clock-rotate-left"></i> Saved chats</span>
         <span id="chatCountBadge" class="count-badge">0</span>
       </div>
 
       <div id="chatList" class="chat-list">
         <div class="chat-list-empty">
           <i class="fa-regular fa-folder-open"></i>
-          <p>Chatlaringiz bu yerda saqlanadi</p>
+          <p>Your chats appear here.</p>
         </div>
       </div>
 
@@ -99,22 +94,22 @@
           <div class="user-avatar" id="userAvatarLetter">Z</div>
           <div class="user-meta">
             <div class="user-name-row">
-              <span id="sidebarUsername" class="user-name">Foydalanuvchi</span>
-              <span id="sidebarPlanBadge" class="plan-badge free">Bepul</span>
+              <span id="sidebarUsername" class="user-name">User</span>
+              <span id="sidebarPlanBadge" class="plan-badge free">Free</span>
             </div>
             <div class="user-credits">
               <i class="fa-solid fa-bolt"></i>
-              <span id="sidebarCredits">5 kredit</span>
+              <span id="sidebarCredits">5 credits</span>
             </div>
           </div>
-          <button id="logoutBtn" class="icon-btn danger" title="Chiqish">
+          <button id="logoutBtn" class="icon-btn danger" title="Sign out">
             <i class="fa-solid fa-right-from-bracket"></i>
           </button>
         </div>
 
         <button id="openAuthFromSidebarBtn" class="btn btn-primary btn-block">
           <i class="fa-solid fa-user-plus"></i>
-          <span>Kirish / Ro'yxatdan o'tish</span>
+          <span>Sign in or register</span>
         </button>
       </div>
     </aside>
@@ -124,19 +119,26 @@
       <!-- Top Header -->
       <header class="topbar">
         <div class="topbar-left">
-          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Menyuni ochish">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open menu">
             <i class="fa-solid fa-bars"></i>
           </button>
           <div class="topbar-title-wrap">
-            <h1 id="topbarTitle" class="topbar-title">Zeno AI Studiyasi</h1>
-            <span id="topbarSubtitle" class="topbar-subtitle">Zeno 3.8 Flash • Opus 4.5 • Astra 6</span>
+            <h1 id="topbarTitle" class="topbar-title">Zeno AI</h1>
+            <span id="topbarSubtitle" class="topbar-subtitle">Study &amp; Safety</span>
           </div>
         </div>
 
         <div class="topbar-right">
-          <button id="topCreditsPill" class="credits-pill" title="Tarifni yangilash">
+          <a id="openTelegramBtn" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-telegram" aria-hidden="true"></i>
+            <span>Open Telegram Bot</span>
+          </a>
+          <button id="settingsBtn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+          </button>
+          <button id="topCreditsPill" class="credits-pill" title="Plans">
             <i class="fa-solid fa-bolt"></i>
-            <span id="topCreditsText">5 kredit</span>
+            <span id="topCreditsText">5 credits</span>
           </button>
           <button id="topAdminBtn" class="btn btn-admin-nav btn-sm hidden">
             <i class="fa-solid fa-shield-halved"></i>
@@ -144,11 +146,11 @@
           </button>
           <button id="topUpgradeBtn" class="btn btn-glow btn-sm">
             <i class="fa-solid fa-crown"></i>
-            <span class="hide-xs">Tariflar</span>
+            <span class="hide-xs">Plans</span>
           </button>
-          <button id="topAuthBtn" class="btn btn-secondary btn-sm">
+          <button id="topAuthBtn" aria-label="Sign in" class="btn btn-secondary btn-sm">
             <i class="fa-solid fa-right-to-bracket"></i>
-            <span class="hide-xs">Kirish</span>
+            <span class="hide-xs">Sign in</span>
           </button>
         </div>
       </header>
@@ -158,103 +160,94 @@
         <div id="messagesContainer" class="messages-container">
           <!-- Welcome Hero when empty -->
           <div id="studioWelcome" class="studio-welcome">
-            <div class="welcome-badge">
-              <i class="fa-solid fa-bolt"></i>
-              <span>Zeno AI — Rasm, Suhbat va Hujjat Studiyasi</span>
-            </div>
-            <h2>Tasavvuringizni <span class="gradient-text">soniyalarda yarating</span></h2>
-            <p>
-              <strong>Gemini Imagen</strong> va <strong>Hugging Face</strong> kuchini birlashtirgan rasm generatori,
-              <strong>Zeno 3.8 Flash</strong>, <strong>Opus 4.5</strong> hamda <strong>Astra 6</strong> modellari va bir bosishda
-              <strong>DOCX, PPTX, Excel</strong> hujjatlar yaratish.
-            </p>
-
-            <div class="quick-prompts">
-              <button class="quick-prompt-chip" data-action="image" data-prompt="Samarqandning tungi Registon maydoni, oltin chiroqlar va yulduzli osmon, kinematografik rasm">
-                <i class="fa-solid fa-mosque"></i>
-                <span>Tungi Registon • Rasm</span>
+            <div class="hero-mark"><img src="/zeno-logo.svg" alt="" width="54" height="54" /></div>
+            <h2>Your AI companion for <span class="gradient-text">study and online safety</span></h2>
+            <p>Zeno AI helps students and teens understand tricky topics, prepare for exams, and spot suspicious messages.</p>
+            <button id="heroDemoBtn" type="button" class="btn btn-primary hero-demo">Try Demo Mode (1-Click Guest Login)</button>
+            <div class="quick-prompts" aria-label="Example prompts">
+              <button class="quick-prompt-chip" type="button" data-action="general_chat" data-prompt="How can I make a 30-minute study plan?">
+                <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                <span>Plan a study session</span>
               </button>
-              <button class="quick-prompt-chip" data-action="image" data-prompt="Tog'lar ustida uchib yurgan oltin qanotli afsonaviy qush, quyosh botishi, ultra realistik">
-                <i class="fa-solid fa-feather-pointed"></i>
-                <span>Oltin qush • Realistik</span>
+              <button class="quick-prompt-chip" type="button" data-action="study_coach" data-prompt="Explain photosynthesis and quiz me.">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span>Quiz me on photosynthesis</span>
               </button>
-              <button class="quick-prompt-chip" data-action="pptx" data-prompt="Sun'iy intellekt va kelajak kasblari haqida 7 slaydli zamonaviy prezentatsiya">
-                <i class="fa-solid fa-file-powerpoint"></i>
-                <span>PPTX Taqdimot yaratish</span>
+              <button class="quick-prompt-chip" type="button" data-action="scam_guard" data-prompt="Urgent! Your account will be suspended. Verify your password at https://account-check.example/reset">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span>Check a suspicious message</span>
               </button>
-              <button class="quick-prompt-chip" data-action="docx" data-prompt="Zamonaviy biznes reja tuzish bo'yicha to'liq qo'llanma va bosqichlar">
-                <i class="fa-solid fa-file-word"></i>
-                <span>DOCX Hujjat yaratish</span>
+              <button class="quick-prompt-chip" type="button" data-action="visual_aid" data-prompt="Illustrate the water cycle with evaporation, condensation, precipitation and collection.">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                <span>Draw the water cycle</span>
               </button>
             </div>
           </div>
 
-          <div id="messagesList" class="messages-list"></div>
+          <div id="messagesList" class="messages-list" aria-live="polite"></div>
         </div>
 
         <!-- Composer -->
         <div class="composer-wrap">
           <div class="composer-controls">
-            <div class="mode-switcher" role="group" aria-label="Rejim">
-              <button type="button" class="mode-btn active" data-action="image">
-                <i class="fa-solid fa-image"></i>
-                <span>Rasm</span>
+            <div class="mode-switcher" role="group" aria-label="AI modes">
+              <button type="button" class="mode-btn active" data-action="general_chat" aria-pressed="true">
+                <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                <span>General Chat</span>
               </button>
-              <button type="button" class="mode-btn" data-action="chat">
-                <i class="fa-solid fa-robot"></i>
-                <span>AI Chat</span>
+              <button type="button" class="mode-btn" data-action="study_coach" aria-pressed="false">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span>Study &amp; Exam Coach</span>
               </button>
-              <button type="button" class="mode-btn" data-action="docx">
-                <i class="fa-solid fa-file-word"></i>
-                <span>DOCX</span>
+              <button type="button" class="mode-btn" data-action="scam_guard" aria-pressed="false">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span>Scam &amp; Link Guard</span>
               </button>
-              <button type="button" class="mode-btn" data-action="pptx">
-                <i class="fa-solid fa-file-powerpoint"></i>
-                <span>PPTX</span>
-              </button>
-              <button type="button" class="mode-btn" data-action="xlsx">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>Excel</span>
+              <button type="button" class="mode-btn" data-action="visual_aid" aria-pressed="false">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                <span>Visual Study Aid</span>
               </button>
             </div>
 
             <div class="composer-right-pills">
-              <div class="select-pill model-pill" title="Zeno AI modelini tanlang">
-                <i class="fa-solid fa-microchip"></i>
-                <select id="modelSelect" aria-label="AI Model">
-                  <option value="zeno-3.8-flash">Zeno 3.8 Flash (Bepul)</option>
-                  <option value="opus-4.5">Opus 4.5 (Plus+)</option>
-                  <option value="astra-6">Astra 6 (Ultra)</option>
+              <div id="modelPicker" class="select-pill model-pill" title="Choose an AI model">
+                <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+                <select id="modelSelect" aria-label="AI model">
+                  <option value="auto">Auto (Recommended)</option>
+                  <option value="zeno-flash">Zeno Flash</option>
+                  <option value="zeno-nano">Zeno Nano</option>
+                  <option value="compare">Compare Zeno models</option>
                 </select>
               </div>
+              <span id="modeHint" class="mode-hint">Zeno Flash</span>
 
-              <div id="imageOptionsBar" class="image-options-bar">
+              <div id="imageOptionsBar" class="image-options-bar hidden">
                 <div class="select-pill">
                   <i class="fa-solid fa-palette"></i>
-                  <select id="styleSelect" aria-label="Rasm uslubi">
-                    <option value="realistic">Realistik</option>
+                  <select id="styleSelect" aria-label="Image style">
+                    <option value="realistic">Realistic</option>
                     <option value="3d">3D Render</option>
                     <option value="anime">Anime</option>
-                    <option value="cyberpunk">Kiberpank</option>
-                    <option value="oil">Yog'li bo'yoq</option>
+                    <option value="cyberpunk">Cyberpunk</option>
+                    <option value="oil">Oil painting</option>
                     <option value="minimal">Minimalist</option>
                   </select>
                 </div>
 
                 <div class="select-pill">
                   <i class="fa-solid fa-crop-simple"></i>
-                  <select id="aspectSelect" aria-label="O'lcham nisbati">
-                    <option value="1:1">1:1 Kvadrat</option>
-                    <option value="16:9">16:9 Keng</option>
-                    <option value="9:16">9:16 Telefon</option>
-                    <option value="4:3">4:3 Klassik</option>
+                  <select id="aspectSelect" aria-label="Aspect ratio">
+                    <option value="1:1">1:1 Square</option>
+                    <option value="16:9">16:9 Wide</option>
+                    <option value="9:16">9:16 Portrait</option>
+                    <option value="4:3">4:3 Classic</option>
                   </select>
                 </div>
 
-                <label class="toggle-pill" title="Zeno AI orqali promptni boyitish">
+                <label class="toggle-pill" title="Improve the image prompt">
                   <input type="checkbox" id="autoEnhanceCheck" checked />
                   <span class="toggle-dot"></span>
-                  <span>Prompt+</span>
+                  <span>Enhance</span>
                 </label>
               </div>
             </div>
@@ -264,7 +257,7 @@
           <div id="attachedFileChip" class="attached-file-chip hidden">
             <i class="fa-solid fa-paperclip"></i>
             <span id="attachedFileName"></span>
-            <button type="button" id="removeAttachedFileBtn" aria-label="Faylni olib tashlash">
+            <button type="button" id="removeAttachedFileBtn" aria-label="Remove file">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -272,37 +265,37 @@
           <form id="composerForm" class="composer-box">
             <!-- + Upload / Format Menu Wrapper -->
             <div class="plus-menu-wrap">
-              <button type="button" id="plusActionBtn" class="icon-btn plus-btn" title="Fayl yuklash yoki DOCX/PPTX/Excel yaratish">
+              <button type="button" id="plusActionBtn" class="icon-btn plus-btn" title="Upload a file or create a document">
                 <i class="fa-solid fa-plus"></i>
               </button>
               <div id="plusMenu" class="plus-menu hidden">
                 <button type="button" class="plus-menu-item" id="triggerFileUploadBtn">
                   <i class="fa-solid fa-upload"></i>
                   <div>
-                    <strong>Fayl yuklash</strong>
-                    <span>DOCX, PPTX, Excel, TXT tahlil qilish</span>
+                    <strong>Upload file</strong>
+                    <span>Analyze DOCX, PPTX, Excel, and TXT</span>
                   </div>
                 </button>
                 <div class="plus-menu-divider"></div>
                 <button type="button" class="plus-menu-item" data-pick-action="docx">
                   <i class="fa-solid fa-file-word text-blue"></i>
                   <div>
-                    <strong>Word (.docx) yaratish</strong>
-                    <span>Referat, maqola, shartnoma</span>
+                    <strong>Create Word (.docx)</strong>
+                    <span>Reports and articles</span>
                   </div>
                 </button>
                 <button type="button" class="plus-menu-item" data-pick-action="pptx">
                   <i class="fa-solid fa-file-powerpoint text-orange"></i>
                   <div>
-                    <strong>PowerPoint (.pptx) yaratish</strong>
-                    <span>Slaydlar va taqdimot</span>
+                    <strong>Create PowerPoint (.pptx)</strong>
+                    <span>Slides and presentations</span>
                   </div>
                 </button>
                 <button type="button" class="plus-menu-item" data-pick-action="xlsx">
                   <i class="fa-solid fa-file-excel text-green"></i>
                   <div>
-                    <strong>Excel (.xlsx) yaratish</strong>
-                    <span>Jadval va hisob-kitob</span>
+                    <strong>Create Excel (.xlsx)</strong>
+                    <span>Tables and calculations</span>
                   </div>
                 </button>
               </div>
@@ -312,17 +305,17 @@
             <textarea
               id="promptInput"
               rows="1"
-              placeholder="Rasm tavsifini yozing (masalan: Tungi tog'lar ustida oy nuri)..."
+              placeholder="Ask Zeno AI a question…" aria-label="Your message"
               maxlength="2000"
             ></textarea>
 
             <div class="composer-btns">
-              <button type="button" id="enhancePromptBtn" class="icon-btn accent" title="Promptni Zeno AI bilan kuchaytirish">
+              <button type="button" id="enhancePromptBtn" class="icon-btn accent hidden" title="Improve the image prompt">
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
               </button>
               <button type="submit" id="sendBtn" class="btn btn-primary send-btn">
                 <i class="fa-solid fa-paper-plane"></i>
-                <span class="hide-xs">Yaratish</span>
+                <span class="hide-xs">Send</span>
               </button>
             </div>
           </form>
@@ -333,46 +326,24 @@
       <section id="galleryView" class="view">
         <div class="section-header">
           <div>
-            <h2><i class="fa-solid fa-images"></i> Mening Galereyam</h2>
-            <p>Siz yaratgan barcha rasmlar SQLite bazada va chat tarixida xavfsiz saqlanadi.</p>
+            <h2><i class="fa-solid fa-images"></i> My gallery</h2>
+            <p>Find and download the visuals from your chats.</p>
           </div>
           <button id="refreshGalleryBtn" class="btn btn-secondary btn-sm">
             <i class="fa-solid fa-rotate"></i>
-            <span>Yangilash</span>
+            <span>Refresh</span>
           </button>
         </div>
         <div id="galleryGrid" class="gallery-grid"></div>
       </section>
 
-      <!-- View 3: Pricing / Tariflar -->
+      <!-- View 3: Pricing / Plans -->
       <section id="pricingView" class="view">
         <div class="pricing-hero">
-          <div class="welcome-badge">
-            <i class="fa-solid fa-gem"></i>
-            <span>So'mda qulay tariflar • Tezkor aktivatsiya</span>
-          </div>
-          <h2>Zeno AI kuchli modellari uchun <span class="gradient-text">Tariflar</span></h2>
-          <p>
-            Kerakli tarifda <strong>Aktivlashtirish</strong> tugmasini bosing — darhol
-            <strong>@Halol_rich</strong> lichkasiga tayyor xabar bilan o'tasiz. To'lov chekini tashlashingiz bilan tarifingiz faollashadi!
-          </p>
+          <h2>Plans</h2>
+          <p>Choose a plan for more visual study aid credits.</p>
         </div>
-
         <div id="pricingGrid" class="pricing-grid"></div>
-
-        <div class="telegram-notice-card">
-          <div class="notice-icon">
-            <i class="fa-brands fa-telegram"></i>
-          </div>
-          <div class="notice-body">
-            <h3>Qanday faollashtiriladi?</h3>
-            <p>
-              Tarif kartasidagi <strong>Aktivlashtirish</strong> tugmasini bosganingizda Telegramda
-              <code>@Halol_rich</code> lichkasi ochiladi va <em>"Assalomu aleykum, men [Tarif] tarifini olmoqchiman..."</em> xabari avtomatik yozilgan bo'ladi.
-              Xabarni yuboring va to'lov chekini tashlang.
-            </p>
-          </div>
-        </div>
       </section>
 
       <!-- View 4: Admin / Moderator Panel -->
@@ -380,46 +351,56 @@
         <div class="section-header">
           <div>
             <h2><i class="fa-solid fa-shield-halved"></i> <span id="adminPanelHeading">Admin Panel</span></h2>
-            <p id="adminPanelSubheading">Tariflar, foydalanuvchilar va moderatorlarni boshqarish markazi</p>
+            <p id="adminPanelSubheading">Manage plans, users, and moderators.</p>
           </div>
           <button id="refreshAdminBtn" class="btn btn-secondary btn-sm">
             <i class="fa-solid fa-rotate"></i>
-            <span>Yangilash</span>
+            <span>Refresh</span>
           </button>
         </div>
 
         <div id="adminStatsGrid" class="admin-stats-grid"></div>
+        <div class="admin-quick-grid">
+          <div class="admin-card">
+            <h3>Requests by mode</h3>
+            <div id="modeBreakdown" class="usage-breakdown"></div>
+          </div>
+          <div class="admin-card">
+            <h3>AI model usage</h3>
+            <div id="modelBreakdown" class="usage-breakdown"></div>
+          </div>
+        </div>
 
         <div class="admin-quick-grid">
           <form id="adminAssignPlanForm" class="admin-card">
-            <h3><i class="fa-solid fa-crown"></i> Gmail / Login orqali tarif berish</h3>
+            <h3><i class="fa-solid fa-crown"></i> Assign a plan</h3>
             <div class="admin-form-row">
-              <input id="adminPlanIdentifier" type="text" placeholder="Gmail yoki username (masalan: user@gmail.com)" required />
+              <input id="adminPlanIdentifier" type="text" placeholder="Email or username (e.g. student@example.com)" required />
               <select id="adminPlanSelect">
-                <option value="free">Bepul</option>
+                <option value="free">Free</option>
                 <option value="plus">Plus</option>
                 <option value="pro">Pro</option>
                 <option value="ultra">Ultra</option>
               </select>
-              <input id="adminPlanCredits" type="number" min="0" placeholder="Kredit (ixtiyoriy)" />
+              <input id="adminPlanCredits" type="number" min="0" placeholder="Credits (optional)" />
               <button type="submit" class="btn btn-primary btn-sm">
                 <i class="fa-solid fa-check"></i>
-                <span>Saqlash</span>
+                <span>Save</span>
               </button>
             </div>
           </form>
 
           <form id="adminRoleForm" class="admin-card hidden">
-            <h3><i class="fa-solid fa-user-shield"></i> Gmail / Login orqali moderator tayinlash</h3>
+            <h3><i class="fa-solid fa-user-shield"></i> Manage user roles</h3>
             <div class="admin-form-row">
-              <input id="adminRoleIdentifier" type="text" placeholder="Gmail yoki username kiriting" required />
+              <input id="adminRoleIdentifier" type="text" placeholder="Email or username" required />
               <select id="adminRoleSelect">
-                <option value="moderator">Moderator qilish</option>
-                <option value="user">Oddiy foydalanuvchi</option>
+                <option value="moderator">Make moderator</option>
+                <option value="user">User</option>
               </select>
               <button type="submit" class="btn btn-glow btn-sm">
                 <i class="fa-solid fa-user-check"></i>
-                <span>Tayinlash</span>
+                <span>Assign</span>
               </button>
             </div>
           </form>
@@ -427,17 +408,17 @@
 
         <div class="admin-card">
           <div class="admin-card-header">
-            <h3><i class="fa-solid fa-receipt"></i> Tarif aktivatsiya so'rovlari</h3>
+            <h3><i class="fa-solid fa-receipt"></i> Plan activation requests</h3>
           </div>
           <div id="adminRequestsList" class="admin-list"></div>
         </div>
 
         <div class="admin-card">
           <div class="admin-card-header">
-            <h3><i class="fa-solid fa-users"></i> Ro'yxatdan o'tgan foydalanuvchilar</h3>
+            <h3><i class="fa-solid fa-users"></i> Registered users</h3>
             <div class="admin-search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input id="adminUserSearch" type="text" placeholder="Gmail yoki username qidirish..." />
+              <input id="adminUserSearch" type="text" placeholder="Search by email or username…" />
             </div>
           </div>
           <div id="adminUsersList" class="admin-list"></div>
@@ -445,29 +426,29 @@
 
         <div id="adminPlansEditorCard" class="admin-card hidden">
           <div class="admin-card-header">
-            <h3><i class="fa-solid fa-sliders"></i> Tariflar narxi va sifatini boshqarish</h3>
+            <h3><i class="fa-solid fa-sliders"></i> Manage plan prices and image settings</h3>
           </div>
           <div id="adminPlansEditorGrid" class="admin-plans-grid"></div>
         </div>
       </section>
 
       <!-- Mobile Bottom Navigation Bar (Android & iOS thumb comfort) -->
-      <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobil menyu">
+      <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile navigation">
         <button type="button" class="mob-nav-btn active" data-mob-view="studio">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span>Studiya</span>
+          <span>Workspace</span>
         </button>
         <button type="button" class="mob-nav-btn" data-mob-view="chats">
           <i class="fa-solid fa-clock-rotate-left"></i>
-          <span>Chatlar</span>
+          <span>Chats</span>
         </button>
         <button type="button" class="mob-nav-btn" data-mob-view="gallery">
           <i class="fa-solid fa-images"></i>
-          <span>Galereya</span>
+          <span>Gallery</span>
         </button>
         <button type="button" class="mob-nav-btn" data-mob-view="pricing">
           <i class="fa-solid fa-crown"></i>
-          <span>Tariflar</span>
+          <span>Plans</span>
         </button>
         <button type="button" id="mobAdminBtn" class="mob-nav-btn hidden" data-mob-view="admin">
           <i class="fa-solid fa-shield-halved"></i>
@@ -481,7 +462,7 @@
   <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-backdrop" data-close-modal="authModal"></div>
     <div class="modal-card auth-card">
-      <button class="modal-close" data-close-modal="authModal" aria-label="Yopish">
+      <button class="modal-close" data-close-modal="authModal" aria-label="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
 
@@ -490,9 +471,10 @@
           <img src="/zeno-logo.svg" alt="Zeno AI" />
         </div>
         <h2 id="authModalTitle">Zeno AI</h2>
-        <p>Chatlar, rasmlar va hujjatlaringizni saqlash uchun tizimga kiring</p>
+        <p>Sign in to save your chats, visuals, and documents.</p>
       </div>
 
+      <button id="authDemoBtn" type="button" class="btn btn-primary btn-block">Try Demo Mode (1-Click Guest Login)</button>
       <div class="oauth-stack">
         <a href="/api/auth/google" id="googleLoginBtn" class="btn btn-oauth btn-google btn-block">
           <svg class="oauth-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -501,47 +483,47 @@
             <path fill="#FBBC05" d="M5.03 14.02A7.18 7.18 0 0 1 4.65 12c0-.7.13-1.38.38-2.02V6.84H1.03A11.96 11.96 0 0 0 0 12c0 1.93.46 3.76 1.03 5.16l4-3.14Z"/>
             <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.18 15.3 0 12 0 7.21 0 3.04 2.85 1.03 6.84l4 3.14C6.01 6.94 8.76 4.75 12 4.75Z"/>
           </svg>
-          <span>Google bilan kirish</span>
+          <span>Continue with Google</span>
         </a>
         <a href="/api/auth/github" id="githubLoginBtn" class="btn btn-oauth btn-github btn-block">
           <i class="fa-brands fa-github"></i>
-          <span>GitHub bilan kirish</span>
+          <span>Continue with GitHub</span>
         </a>
       </div>
       <div id="oauthError" class="form-error hidden" style="margin-bottom: 12px;"></div>
 
-      <div class="auth-divider"><span>yoki email orqali</span></div>
+      <div class="auth-divider"><span>or use email</span></div>
 
       <div class="auth-tabs">
         <button id="tabLogin" class="auth-tab active" type="button">
           <i class="fa-solid fa-right-to-bracket"></i>
-          <span>Kirish (Sign In)</span>
+          <span>Sign in</span>
         </button>
         <button id="tabSignup" class="auth-tab" type="button">
           <i class="fa-solid fa-user-plus"></i>
-          <span>Ro'yxatdan o'tish</span>
+          <span>Create account</span>
         </button>
       </div>
 
       <form id="loginForm" class="auth-form">
         <div class="field">
-          <label for="loginIdentifier">Email yoki Username</label>
+          <label for="loginIdentifier">Email or username</label>
           <div class="input-icon-wrap">
             <i class="fa-solid fa-user"></i>
-            <input id="loginIdentifier" type="text" placeholder="masalan: azizbek yoki email@gmail.com" required />
+            <input id="loginIdentifier" type="text" placeholder="e.g. student or student@example.com" required />
           </div>
         </div>
         <div class="field">
-          <label for="loginPassword">Parol</label>
+          <label for="loginPassword">Password</label>
           <div class="input-icon-wrap">
             <i class="fa-solid fa-lock"></i>
-            <input id="loginPassword" type="password" placeholder="Kamida 6 ta belgi" required />
+            <input id="loginPassword" type="password" placeholder="At least 6 characters" required />
           </div>
         </div>
         <div id="loginError" class="form-error hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">
           <i class="fa-solid fa-arrow-right-to-bracket"></i>
-          <span>Tizimga kirish</span>
+          <span>Sign in</span>
         </button>
       </form>
 
@@ -550,27 +532,27 @@
           <label for="signupUsername">Username</label>
           <div class="input-icon-wrap">
             <i class="fa-solid fa-at"></i>
-            <input id="signupUsername" type="text" placeholder="azizbek_ai" minlength="3" maxlength="30" required />
+            <input id="signupUsername" type="text" placeholder="student_ai" minlength="3" maxlength="30" required />
           </div>
         </div>
         <div class="field">
-          <label for="signupEmail">Email manzil</label>
+          <label for="signupEmail">Email address</label>
           <div class="input-icon-wrap">
             <i class="fa-solid fa-envelope"></i>
-            <input id="signupEmail" type="email" placeholder="azizbek@gmail.com" required />
+            <input id="signupEmail" type="email" placeholder="student@example.com" required />
           </div>
         </div>
         <div class="field">
-          <label for="signupPassword">Parol</label>
+          <label for="signupPassword">Password</label>
           <div class="input-icon-wrap">
             <i class="fa-solid fa-lock"></i>
-            <input id="signupPassword" type="password" placeholder="Kamida 6 ta belgi" minlength="6" required />
+            <input id="signupPassword" type="password" placeholder="At least 6 characters" minlength="6" required />
           </div>
         </div>
         <div id="signupError" class="form-error hidden"></div>
         <button type="submit" class="btn btn-primary btn-block">
           <i class="fa-solid fa-user-check"></i>
-          <span>Ro'yxatdan o'tish (5 ta bepul rasm)</span>
+          <span>Create account</span>
         </button>
       </form>
     </div>
@@ -580,28 +562,48 @@
   <div id="telegramModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal="telegramModal"></div>
     <div class="modal-card telegram-card">
-      <button class="modal-close" data-close-modal="telegramModal" aria-label="Yopish">
+      <button class="modal-close" data-close-modal="telegramModal" aria-label="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
       <div class="tg-icon-circle">
         <i class="fa-brands fa-telegram"></i>
       </div>
-      <h2 id="tgModalTitle">Tarifni faollashtirish</h2>
+      <h2 id="tgModalTitle">Activate plan</h2>
       <p class="tg-desc">
-        <strong>@Halol_rich</strong> lichkasiga quyidagi tayyor xabar bilan o'tilmoqda.
-        Telegram ochilgach xabarni yuboring va to'lov chekini tashlang:
+        Send this message to the plan administrator in Telegram.
       </p>
       <div id="tgPreviewMessage" class="tg-preview-box"></div>
       <div class="tg-modal-actions">
-        <a id="tgDirectLink" href="https://t.me/Halol_rich" target="_blank" rel="noopener" class="btn btn-telegram btn-block">
+        <a id="tgDirectLink"  target="_blank" rel="noopener" class="btn btn-telegram btn-block">
           <i class="fa-brands fa-telegram"></i>
-          <span>@Halol_rich lichkasiga o'tish</span>
+          <span>Open Telegram</span>
         </a>
         <button id="tgCopyBtn" type="button" class="btn btn-secondary btn-block">
           <i class="fa-regular fa-copy"></i>
-          <span>Xabarni nusxalash</span>
+          <span>Copy message</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close-modal="settingsModal"></div>
+    <div class="modal-card settings-card">
+      <button class="modal-close" data-close-modal="settingsModal" aria-label="Close">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <h2 id="settingsTitle">Settings</h2>
+      <label for="languageSelect">Language</label>
+      <select id="languageSelect">
+        <option value="en">English</option>
+        <option value="uz">O‘zbekcha</option>
+        <option value="ru">Русский</option>
+      </select>
+      <label for="themeSelect">Appearance</label>
+      <select id="themeSelect">
+        <option value="dark">Night (Dark)</option>
+        <option value="light">Day (Light)</option>
+      </select>
     </div>
   </div>
 
@@ -609,22 +611,22 @@
   <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close-modal="lightboxModal"></div>
     <div class="lightbox-card">
-      <button class="modal-close" data-close-modal="lightboxModal" aria-label="Yopish">
+      <button class="modal-close" data-close-modal="lightboxModal" aria-label="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
-      <img id="lightboxImg" src="" alt="Zeno AI yaratgan rasm" />
+      <img id="lightboxImg" alt="Zeno AI study visual" />
       <div class="lightbox-footer">
         <p id="lightboxCaption"></p>
         <a id="lightboxDownload" href="#" download class="btn btn-primary btn-sm">
           <i class="fa-solid fa-download"></i>
-          <span>Yuklab olish</span>
+          <span>Download</span>
         </a>
       </div>
     </div>
   </div>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" role="status"></div>
 
   <script src="/app.js"></script>
 </body>
